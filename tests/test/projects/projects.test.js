@@ -32,15 +32,6 @@ describe('Projects', () => {
           console.log('error:' + err)
       }
   });
-  afterEach(async function () {
-    try {
-      await deleteProject(project.id).set(withAdmin)
-    } catch (err) {
-      console.log('error:' + err)
-      throw err
-    }
-  });
-
   describe('Get Permissions', () => {
     it('should return permissions', async () => {
       await getPermissionsProjects().set(withAdmin)
@@ -50,12 +41,14 @@ describe('Projects', () => {
       let res1 = await getPermissionsProjects().set(withAdmin)
       let scopes = res1.body.find(p => p.resource == res.text).scopes
       chai.expect(scopes).members(['projects:view', 'projects:update', 'projects:delete']);
+      await deleteProject(res.text).set(withAdmin);
     });
     it('normal user have permissions on own project', async () => {
       let res = await createProject(project).set(withNormal)
       let res1 = await getPermissionsProjects().set(withNormal)
       let scopes = res1.body.find(p => p.resource == res.text).scopes
       chai.expect(scopes).members(['projects:view', 'projects:update', 'projects:delete']);
+      await deleteProject(res.text).set(withAdmin);
     });
   });
 
@@ -65,14 +58,14 @@ describe('Projects', () => {
         let res = await getProjects().set(withAdmin);
         chai.expect(res.body.map(s => s.id)).to.include(res0.text);
         res.should.have.status(200);
-        await deleteProject(res.text).set(withAdmin);
+        await deleteProject(res0.text).set(withAdmin);
     });
     it('a normal user cannot see a project not owned', async () => {
         let res0 = await createProject(project).set(withAdmin);
         let res = await getProjects().set(withNormal);
         chai.expect(res.body.map(s => s.id)).to.not.include(res0.text);
         res.should.have.status(200);
-        await deleteProject(res.text).set(withAdmin);
+        await deleteProject(res0.text).set(withAdmin);
     });
     it('an admin get a project with its id', async () => {
         let res = await createProject(project).set(withNormal);
